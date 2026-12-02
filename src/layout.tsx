@@ -1,5 +1,8 @@
-import type { KeyboardEvent, ReactNode } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
+import type { User } from '@supabase/supabase-js'
+import { initials } from './auth'
 import { nodeStatus, statusText, type SoilNode } from './nodes'
+import { supabase } from './supabase'
 
 export type Page = 'overview' | 'map' | 'troubleshoot'
 export type Unit = 'C' | 'F'
@@ -112,9 +115,9 @@ export function Sidebar({ nodes, selected, onSelect }: SidebarProps) {
   )
 }
 
-type TopBarProps = { node: SoilNode; unit: Unit; onUnit: (unit: Unit) => void }
+type TopBarProps = { node: SoilNode; unit: Unit; onUnit: (unit: Unit) => void; user: User }
 
-export function TopBar({ node, unit, onUnit }: TopBarProps) {
+export function TopBar({ node, unit, onUnit, user }: TopBarProps) {
   return (
     <header className="topbar">
       <div className="breadcrumb">
@@ -129,9 +132,53 @@ export function TopBar({ node, unit, onUnit }: TopBarProps) {
             </button>
           ))}
         </div>
-        {/* initials get filled in from the signed in user later */}
-        <div className="av">JL</div>
+        <UserMenu user={user} />
       </div>
     </header>
+  )
+}
+
+function UserMenu({ user }: { user: User }) {
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+
+  // clicking anywhere else or hitting escape closes it
+  useEffect(() => {
+    if (!open) return
+    const onClick = (e: MouseEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false)
+    }
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('mousedown', onClick)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onClick)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  return (
+    <div className="usermenu" ref={box}>
+      <button
+        className="av"
+        title={user.email}
+        aria-label="Account"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen(!open)}
+      >
+        {initials(user)}
+      </button>
+      {open && (
+        <div className="menu" role="menu">
+          <p className="menuemail">{user.email}</p>
+          <button role="menuitem" onClick={() => supabase.auth.signOut()}>
+            Sign out
+          </button>
+        </div>
+      )}
+    </div>
   )
 }

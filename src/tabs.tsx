@@ -100,10 +100,6 @@ export function Overview({ node, unit }: { node: SoilNode; unit: Unit }) {
                 <span>Measured</span>
                 <strong>{ago(node.minutes_ago)}</strong>
               </div>
-              <div className="statusrow">
-                <span>Battery</span>
-                <strong>{dash}</strong>
-              </div>
             </div>
           </section>
 

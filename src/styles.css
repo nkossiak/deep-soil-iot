@@ -144,6 +144,43 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
   font-size: 11px;
   font-weight: 600;
   border: 1px solid #2f5a45;
+  padding: 0;
+}
+.av:hover { background: #2a3d34; border-color: var(--brand); }
+.usermenu { position: relative; }
+.menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 5;
+  min-width: 190px;
+  background: var(--panel);
+  border: 1px solid var(--line2);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px #0003;
+  padding: 4px;
+}
+.menuemail { padding: 6px 8px 8px; border-bottom: 1px solid var(--line); margin-bottom: 4px; font: 11px var(--mono); color: var(--dim); }
+.menu button { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 4px; padding: 6px 8px; font-size: 12px; }
+.menu button:hover { background: var(--hover); }
+
+/* sign in */
+.signin { min-height: 100vh; display: grid; place-items: center; padding: 16px; background: var(--bg2); }
+.signinbox { width: 100%; max-width: 320px; padding: 20px; display: grid; gap: 14px; }
+.signinhead { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.signinhead img { width: 26px; height: 26px; }
+.formerror { color: var(--red); font-size: 12px; }
+.signinbox .primary { padding: 8px 12px; }
+.primary:disabled { opacity: 0.6; cursor: default; }
+label.field { display: grid; gap: 5px; color: var(--mut); font-size: 11px; }
+select, input {
+  background: var(--bg);
+  border: 1px solid var(--line2);
+  border-radius: 4px;
+  color: var(--ink);
+  padding: 6px 9px;
+  font-size: 12px;
+  max-width: 100%;
 }
 
 /* shared page pieces */
@@ -277,7 +314,7 @@ tbody tr:hover { background: var(--hover); }
   .overviewgrid > .panel > .panelbody { display: flex; flex-direction: column; flex: 1; min-height: 0; }
   .charttools { flex: none; }
   .chartwrap { flex: 1; height: auto; }
-  .stack { grid-template-rows: 116px 164px minmax(0, 1fr); min-height: 0; }
+  .stack { grid-template-rows: 116px auto minmax(0, 1fr); min-height: 0; }
   .stack > .panel { min-height: 0; }
   .stack > .panel:first-child .npk div { padding: 6px 8px; }
   .stack > .panel:nth-child(2) .statusrow { padding: 5px 0; }
@@ -323,7 +360,6 @@ tbody tr:hover { background: var(--hover); }
   .topbar { padding: 0 12px; }
   .breadcrumb { font-size: 10px; }
   .topright { gap: 5px; }
-  .av { display: none; }
   main { padding: 16px 12px; }
   .pagehead { gap: 8px; }
   .pagehead h1 { font-size: 18px; }
