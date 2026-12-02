@@ -1,14 +1,15 @@
 # Database
 
 Supabase PostgreSQL. Structure lives in `supabase/migrations/`:
-- `create_tables.sql`: all tables
-- `access_rules.sql`: who can read/write
+- `create_tables.sql`: main tables
+- `access_rules.sql`, `admin_only_reads.sql`, `node_access.sql`: who can read what (applied in order)
 
 ## Tables
 
 ```
 gateways 1 ── * nodes 1 ── * readings
                        1 ── * predictions
+                       * ── * users (through node_access)
 ```
 
 | Table | Holds |
@@ -17,6 +18,7 @@ gateways 1 ── * nodes 1 ── * readings
 | `nodes` | Underground sensor nodes |
 | `readings` | Measured soil samples |
 | `predictions` | AI forecasts (stretch goal) |
+| `node_access` | Which user can see which node |
 
 ## Readings
 
@@ -37,11 +39,20 @@ gateways 1 ── * nodes 1 ── * readings
 | Who | gateways | nodes / readings / predictions |
 |---|---|---|
 | Not signed in | none | none |
-| Signed in | none | none |
-| Admin | none | read |
+| Signed in | none | read, only nodes in `node_access` |
+| Admin | none | read, all nodes |
 | Backend | full | full |
 
-Public signup is off. Accounts get created from the Supabase dashboard, then made admin with:
+Anyone can sign up. A new account sees nothing until it gets nodes.
+
+Give a user a node:
+
+```sql
+insert into public.node_access (user_id, node_id)
+select id, 'soil-001' from auth.users where email = 'someone@example.com';
+```
+
+Make a user admin (shows up after they sign in again):
 
 ```sql
 update auth.users
@@ -49,10 +60,9 @@ set raw_app_meta_data = raw_app_meta_data || '{"role": "admin"}'
 where email = 'someone@example.com';
 ```
 
-The role only shows up after that user signs in again.
-
 ## Design
 - Relational model, normalized (3NF).
 - Foreign keys keep links valid.
 - Row Level Security for least-privilege access.
+- Role-based access (admin) plus a many-to-many link table for per-user nodes.
 - Migrations keep the schema versioned.
