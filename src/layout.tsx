@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { initials } from './auth'
-import { nodeStatus, statusText, type SoilNode } from './nodes'
+import { nodeStatus, statusText, type SoilNode } from './data'
 import { supabase } from './supabase'
 
 export type Page = 'overview' | 'map' | 'troubleshoot'
@@ -85,9 +85,9 @@ export function Rail({ page, onPage }: { page: Page; onPage: (page: Page) => voi
   )
 }
 
-const dotClass = { online: '', delayed: 'warn', check: 'old' }
+const dotClass = { online: '', delayed: 'warn', check: 'old', none: 'old' }
 
-type SidebarProps = { nodes: SoilNode[]; selected: string; onSelect: (id: string) => void }
+type SidebarProps = { nodes: SoilNode[]; selected?: string; onSelect: (id: string) => void }
 
 export function Sidebar({ nodes, selected, onSelect }: SidebarProps) {
   return (
@@ -101,12 +101,12 @@ export function Sidebar({ nodes, selected, onSelect }: SidebarProps) {
               key={n.id}
               className="node"
               aria-pressed={n.id === selected}
-              aria-label={`${n.name}, ${n.depth_cm} centimetres, ${statusText[nodeStatus(n)]}`}
+              aria-label={`${n.name}, ${statusText[nodeStatus(n)]}`}
               onClick={() => onSelect(n.id)}
             >
               <span className={`dot ${dotClass[nodeStatus(n)]}`} aria-hidden="true" />
               {n.name}
-              <span className="depth">{n.depth_cm} cm</span>
+              {n.depth_cm != null && <span className="depth">{n.depth_cm} cm</span>}
             </button>
           ))}
         </div>
@@ -115,14 +115,19 @@ export function Sidebar({ nodes, selected, onSelect }: SidebarProps) {
   )
 }
 
-type TopBarProps = { node: SoilNode; unit: Unit; onUnit: (unit: Unit) => void; user: User }
+type TopBarProps = { node?: SoilNode; unit: Unit; onUnit: (unit: Unit) => void; user: User }
 
 export function TopBar({ node, unit, onUnit, user }: TopBarProps) {
   return (
     <header className="topbar">
       <div className="breadcrumb">
-        Team SDS<i>/</i>UI Plant Science Farm<i>/</i>
-        <strong>{node.name}</strong>
+        Team SDS<i>/</i>UI Plant Science Farm
+        {node && (
+          <>
+            <i>/</i>
+            <strong>{node.name}</strong>
+          </>
+        )}
       </div>
       <div className="topright">
         <div className="units" role="group" aria-label="Temperature unit">

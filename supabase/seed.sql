@@ -39,3 +39,33 @@ insert into public.node_access (user_id, node_id) values
   ('00000000-0000-0000-0000-0000000000f1', 'soil-001'),
   ('00000000-0000-0000-0000-0000000000f1', 'soil-002'),
   ('00000000-0000-0000-0000-0000000000f1', 'soil-003');
+
+-- a week of hourly readings for the dashboard, times count back from when the seed runs
+-- node 4 is a few hours behind and node 5 two days behind so the status colors show up
+insert into public.readings (node_id, measured_at, moisture_pct, temperature_c, ec_us_cm, ph, n_mg_kg, p_mg_kg, k_mg_kg)
+select
+  n.id,
+  now() - make_interval(mins => n.behind) - make_interval(hours => h),
+  round((n.moisture + h / 24.0 * 0.38 + sin(h / 24.0 * 2.2) * 0.45)::numeric, 1),
+  round((n.temp + sin(h / 24.0 * 6.28) * 0.55 - h / 24.0 * 0.04)::numeric, 1),
+  n.ec + round(sin(h * 0.1) * 8)::int,
+  n.ph, n.n, n.p, n.k
+from (values
+  ('soil-001',   12, 23.4, 12.1, 410, 6.8,  21, 14, 180),
+  ('soil-002',   18, 27.2, 12.6, 435, 6.7,  24, 16, 195),
+  ('soil-003',   25, 30.1, 11.8, 398, 6.9,  20, 13, 176),
+  ('soil-004',  240, 28.6, 11.3, 460, null, 23, 15, 188),
+  ('soil-005', 2880, 31.5, 10.7, 425, 6.8,  22, 14, 184)
+) as n (id, behind, moisture, temp, ec, ph, n, p, k),
+generate_series(0, 167) as h;
+
+-- example predictions a day out, made up by hand and not from any model
+insert into public.predictions (node_id, predicted_for, model_version, moisture_pct, temperature_c)
+select id, date_trunc('hour', now()) + interval '24 hours', 'example', moisture, temp
+from (values
+  ('soil-001', 22.1, 12.5),
+  ('soil-002', 25.9, 13.0),
+  ('soil-003', 28.8, 12.2),
+  ('soil-004', 27.3, 11.7),
+  ('soil-005', 30.2, 11.1)
+) as p (id, moisture, temp);

@@ -13,6 +13,7 @@ npm run functions:serve
 ```
 
 `db:reset` rebuilds the database from `supabase/migrations/` and loads `supabase/seed.sql`.
+The seed has a week of hourly readings and example predictions counted back from the moment it runs, so reset again to get "fresh" sample data.
 `functions:serve` keeps running, so use a second terminal for the rest.
 
 ## Try it
