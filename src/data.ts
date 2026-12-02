@@ -75,6 +75,37 @@ async function loadPrediction(nodeId: string): Promise<Prediction | null> {
   return data
 }
 
+export const RAW_LIMIT = 1000
+
+// newest raw rows for one node, or every node the user can see
+async function loadRaw(nodeId: string | null): Promise<Reading[]> {
+  let query = supabase.from('readings').select('*')
+  if (nodeId) query = query.eq('node_id', nodeId)
+  const { data, error } = await query.order('measured_at', { ascending: false }).limit(RAW_LIMIT)
+  if (error) throw error
+  return data
+}
+
+// only fetches while the tab is open, and again every time it's opened
+export function useRawReadings(nodeId: string | null, active: boolean) {
+  const [result, setResult] = useState<{ key: string; rows?: Reading[]; error?: string }>()
+  const key = nodeId ?? 'all'
+
+  useEffect(() => {
+    if (!active) return
+    let current = true
+    loadRaw(nodeId).then(
+      (rows) => current && setResult({ key, rows }),
+      (e) => current && setResult({ key, error: e.message }),
+    )
+    return () => {
+      current = false
+    }
+  }, [key, active])
+
+  return result?.key === key ? result : undefined
+}
+
 // reloads every minute so new readings and the "x min ago" bits stay fresh
 export function useNodes() {
   const [nodes, setNodes] = useState<SoilNode[]>()

@@ -41,7 +41,8 @@ npm run preview
 - `src/data.ts` row types, queries, data hooks, node status and CSV export
 - `src/layout.tsx` icon rail, node sidebar, top bar with the account menu
 - `src/overview.tsx` Overview tab and the history chart
-- `src/tabs.tsx` Field map and Troubleshooting placeholders
+- `src/troubleshooting.tsx` Troubleshooting tab with the raw readings table
+- `src/fieldmap.tsx` Field map placeholder
 - `src/styles.css` colors, fonts and layout from the approved mockup
 
 ## Overview data
@@ -51,6 +52,12 @@ npm run preview
 - History loads the week before the latest reading. 24h and 7d just trim that on screen. The line breaks over gaps longer than 3 hours.
 - The prediction card shows the furthest prediction in the next 24 hours, tagged with its `model_version`.
 - Export CSV saves the readings in the chart's current period.
+
+## Troubleshooting data
+- Loads the newest 1000 readings for the selected node, or for every node the user can see. It reloads each time the tab opens.
+- Search matches the node ID or the UTC time text, so `soil-004` or `2026-11-30` both work.
+- The table draws the first 100 matches. Export filtered CSV saves every match.
+- Missing values show as — in the table and stay blank in the CSV. Times are UTC and temperatures stay in Celsius here.
 
 ## Notes
 - Temperatures are stored in Celsius. The °C/°F switch only changes what's shown.
