@@ -30,11 +30,29 @@ npm run preview
 - Every visit lands on the sign-in page until there's a session.
 - Supabase keeps the session in localStorage, so reloads and new tabs stay signed in.
 - The initials circle in the top bar opens a menu with the account email and Sign out.
-- There's no sign-up page yet, that comes with the deploy task.
+- "New here? Create an account" flips the same form into sign-up. Locally the new account is signed in right away.
+- With email confirmation on (the hosted default) sign-up shows a "check your email" note and the link brings them back to the site.
+- New accounts see no nodes until an admin adds rows to `node_access`.
+
+## Deploy (Cloudflare)
+The site is plain static files from `dist/`, served by Cloudflare Workers using `wrangler.jsonc`.
+
+1. Make `.env.production.local` (gitignored) with the hosted values. The key is the publishable one from Supabase, Project Settings > API Keys.
+```
+VITE_SUPABASE_URL=https://msrlpsdaeflspoadzjdf.supabase.co
+VITE_SUPABASE_KEY=<hosted publishable key>
+```
+2. Sign wrangler in once with `npx wrangler login`.
+3. Build and upload:
+```
+npm run deploy:web
+```
+4. In Supabase, Authentication > URL Configuration, set Site URL to the `workers.dev` address wrangler prints, so confirmation emails link back to the dashboard.
 
 ## Files
 - `index.html` page that loads `src/main.tsx`
 - `public/logo.svg` plant logo, also the favicon
+- `wrangler.jsonc` Cloudflare config
 - `src/App.tsx` sign-in gate, app state (open tab, selected node, °C/°F) and the page shell
 - `src/supabase.ts` the Supabase client
 - `src/auth.tsx` session hook, initials helper, sign-in page

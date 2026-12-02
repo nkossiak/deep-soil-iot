@@ -19,7 +19,8 @@
     "fake-gateway": "node scripts/fake-gateway.mjs",
     "deploy:db": "supabase db push --remote",
     "deploy:functions": "supabase functions deploy upload-readings",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "deploy:web": "npm run build && wrangler deploy"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",

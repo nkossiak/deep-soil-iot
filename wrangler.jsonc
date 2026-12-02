@@ -1,0 +1,8 @@
+// cloudflare serves the built dashboard from dist/ as plain static files
+{
+  "name": "deep-soil-iot",
+  "compatibility_date": "2026-11-15",
+  "assets": {
+    "directory": "./dist"
+  }
+}

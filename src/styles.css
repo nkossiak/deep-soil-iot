@@ -170,6 +170,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .signinhead { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
 .signinhead img { width: 26px; height: 26px; }
 .formerror { color: var(--red); font-size: 12px; }
+.formnotice { color: var(--brand); font-size: 12px; }
+.signinbox .switchmode { margin: 0; justify-self: center; }
 .signinbox .primary { padding: 8px 12px; }
 .primary:disabled { opacity: 0.6; cursor: default; }
 label.field { display: grid; gap: 5px; color: var(--mut); font-size: 11px; }
