@@ -23,6 +23,17 @@ npm test
 
 `fake-gateway` uploads an hour of made-up readings. Run it twice to see the duplicates get skipped.
 
+## Test accounts (local only)
+Password for all of them: `local-test-password`
+
+| Email | Sees |
+|---|---|
+| `admin@example.com` | every node (admin) |
+| `farmer@example.com` | soil-001, soil-002, soil-003 |
+| `newbie@example.com` | nothing yet |
+
+They come from `supabase/seed.sql` and reset with `npm run db:reset`.
+
 ## Local links
 - Studio (view tables): http://127.0.0.1:54323
 - API: http://127.0.0.1:54321
