@@ -32,7 +32,7 @@ content-type: application/json
 ```
 
 - Send one reading or a whole backlog in one batch.
-- `measured_at` needs a timezone (`Z` for UTC).
+- `measured_at` looks like `2026-12-02T18:00:00Z` (real date, seconds, and a timezone).
 - Leave out a value (or send `null`) when the sensor didn't give one.
 
 | Field | Range |

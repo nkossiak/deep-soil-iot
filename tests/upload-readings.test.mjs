@@ -54,6 +54,18 @@ test("bad values get rejected and good ones still save", async () => {
   assert.deepEqual(res.body.rejected.map((r) => r.index), [0, 1, 2]);
 });
 
+test("impossible date gets rejected without breaking the batch", async () => {
+  const later = new Date(Date.parse(time) + 120000).toISOString();
+  const res = await upload([
+    { node_id: "soil-003", measured_at: "2026-02-30T00:00:00Z", moisture_pct: 20 },
+    { node_id: "soil-003", measured_at: later, moisture_pct: 21 },
+  ]);
+
+  assert.equal(res.status, 200);
+  assert.equal(res.body.saved, 1);
+  assert.deepEqual(res.body.rejected.map((r) => r.index), [0]);
+});
+
 test("body without readings is a bad request", async () => {
   const res = await fetch(url, {
     method: "POST",

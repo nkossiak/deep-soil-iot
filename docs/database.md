@@ -37,8 +37,19 @@ gateways 1 ── * nodes 1 ── * readings
 | Who | gateways | nodes / readings / predictions |
 |---|---|---|
 | Not signed in | none | none |
-| Signed in | none | read |
+| Signed in | none | none |
+| Admin | none | read |
 | Backend | full | full |
+
+Public signup is off. Accounts get created from the Supabase dashboard, then made admin with:
+
+```sql
+update auth.users
+set raw_app_meta_data = raw_app_meta_data || '{"role": "admin"}'
+where email = 'someone@example.com';
+```
+
+The role only shows up after that user signs in again.
 
 ## Design
 - Relational model, normalized (3NF).

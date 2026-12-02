@@ -34,6 +34,15 @@ export function toRow(reading: any) {
   return row;
 }
 
+// strict on purpose, Date.parse happily turns Feb 30 into Mar 2
 function isTimestamp(value: unknown) {
-  return typeof value === "string" && /(Z|[+-]\d\d:\d\d)$/.test(value) && !isNaN(Date.parse(value));
+  const match = typeof value === "string" &&
+    value.match(/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d):(\d\d)(\.\d+)?(Z|[+-](\d\d):\d\d)$/);
+  if (!match) return false;
+
+  const [year, month, day, hour, minute, second] = match.slice(1, 7).map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  const realDay = date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+
+  return realDay && hour < 24 && minute < 60 && second < 60 && Number(match[9] ?? 0) <= 14;
 }
