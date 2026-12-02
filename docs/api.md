@@ -4,6 +4,9 @@ How the gateway sends readings to the backend. Code: `supabase/functions/upload-
 
 ## Request
 
+Hosted: `https://msrlpsdaeflspoadzjdf.supabase.co/functions/v1/upload-readings`
+Local: `http://127.0.0.1:54321/functions/v1/upload-readings`
+
 ```
 POST /functions/v1/upload-readings
 x-gateway-token: <gateway token>

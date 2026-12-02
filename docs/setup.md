@@ -31,3 +31,15 @@ npm test
 ```
 npm run db:stop
 ```
+
+## Deploy
+```
+npm run deploy:db
+npm run deploy:functions
+```
+
+Pushes new migrations and the upload function to the hosted project. Seed data stays local.
+
+## Add a gateway (hosted)
+1. Make a random token and keep it somewhere private (never in the repo).
+2. Store only its SHA-256 hash in `gateways.token_hash`, then add its rows to `nodes`.
