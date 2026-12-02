@@ -45,18 +45,26 @@ async function loadNodes(): Promise<SoilNode[]> {
   return data.map(({ readings, ...node }) => ({ ...node, last: readings[0] ?? null }))
 }
 
-// the week leading up to the node's latest reading
+// the week leading up to the node's latest reading, fetched in pages
+// since supabase hands back at most 1000 rows per request
+const PAGE = 1000
+
 async function loadHistory(node: SoilNode): Promise<Reading[]> {
   if (!node.last) return []
   const since = new Date(Date.parse(node.last.measured_at) - 168 * HOUR).toISOString()
-  const { data, error } = await supabase
-    .from('readings')
-    .select('*')
-    .eq('node_id', node.id)
-    .gte('measured_at', since)
-    .order('measured_at')
-  if (error) throw error
-  return data
+  const rows: Reading[] = []
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase
+      .from('readings')
+      .select('*')
+      .eq('node_id', node.id)
+      .gte('measured_at', since)
+      .order('measured_at')
+      .range(from, from + PAGE - 1)
+    if (error) throw error
+    rows.push(...data)
+    if (data.length < PAGE) return rows
+  }
 }
 
 // furthest prediction inside the next 24 hours
@@ -106,47 +114,45 @@ export function useRawReadings(nodeId: string | null, active: boolean) {
   return result?.key === key ? result : undefined
 }
 
-// reloads every minute so new readings and the "x min ago" bits stay fresh
-export function useNodes() {
-  const [nodes, setNodes] = useState<SoilNode[]>()
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    const load = () =>
-      loadNodes().then(
-        (rows) => {
-          setNodes(rows)
-          setError('')
-        },
-        (e) => setError(e.message),
-      )
-    load()
-    const timer = setInterval(load, 60_000)
-    return () => clearInterval(timer)
-  }, [])
-
-  return { nodes, error }
-}
-
-type Detail = { nodeId: string; history: Reading[]; prediction: Prediction | null }
-
-export function useNodeDetail(node: SoilNode) {
-  const [detail, setDetail] = useState<Detail>()
+// shared loader: keeps the last good data per id, remembers the error, and can retry
+// data for a different id is hidden so switching nodes never shows the old node
+function useQuery<T>(id: string, version: string, load: () => Promise<T>, everyMs = 0) {
+  const [state, setState] = useState<{ id: string; data?: T; error?: string }>()
+  const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     let current = true
-    Promise.all([loadHistory(node), loadPrediction(node.id)]).then(
-      ([history, prediction]) => current && setDetail({ nodeId: node.id, history, prediction }),
-      (e) => console.error(e),
-    )
+    const run = () =>
+      load().then(
+        (data) => current && setState({ id, data }),
+        (e) => current && setState((old) => ({ id, data: old?.id === id ? old.data : undefined, error: e.message })),
+      )
+    run()
+    const timer = everyMs ? setInterval(run, everyMs) : undefined
     return () => {
       current = false
+      clearInterval(timer)
     }
-    // only refetch when the node or its latest reading changes
-  }, [node.id, node.last?.measured_at])
+  }, [id, version, attempt, everyMs])
 
-  // hide the last node's data while the new one loads
-  return detail?.nodeId === node.id ? detail : undefined
+  const mine = state?.id === id ? state : undefined
+  return { data: mine?.data, error: mine?.error, retry: () => setAttempt((n) => n + 1) }
+}
+
+// reloads every minute so new readings and the "x min ago" bits stay fresh
+export function useNodes() {
+  const { data, error } = useQuery('nodes', '', loadNodes, 60_000)
+  return { nodes: data, error }
+}
+
+// refetches when the node gets a newer reading
+export function useHistory(node: SoilNode) {
+  return useQuery(node.id, node.last?.measured_at ?? '', () => loadHistory(node))
+}
+
+// predictions get written on their own schedule, so poll them every minute
+export function usePrediction(nodeId: string) {
+  return useQuery(nodeId, '', () => loadPrediction(nodeId), 60_000)
 }
 
 export type NodeStatus = 'online' | 'delayed' | 'check' | 'none'

@@ -67,8 +67,9 @@ npm run deploy:web
 - The sidebar lists whatever nodes RLS lets the user read, each with its latest reading. It reloads every minute.
 - Status comes from the age of the latest reading: online under 2 hours, delayed under a day, then check sensor.
 - Cards, nutrients and status use the latest reading. The "vs 24h" change compares it to the newest reading a day older.
-- History loads the week before the latest reading. 24h and 7d just trim that on screen. The line breaks over gaps longer than 3 hours.
-- The prediction card shows the furthest prediction in the next 24 hours, tagged with its `model_version`.
+- History loads the week before the latest reading in pages of 1000, so busy nodes don't lose their newest rows. 24h and 7d just trim that on screen. The line breaks over gaps longer than 3 hours.
+- The prediction card shows the furthest prediction in the next 24 hours, tagged with its `model_version`. It reloads every minute on its own and hides once its time has passed.
+- History and predictions load separately. If one fails, the other still shows and the failed one gets a Retry link.
 - Export CSV saves the readings in the chart's current period.
 
 ## Troubleshooting data

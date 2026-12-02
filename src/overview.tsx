@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
-import { ago, downloadCsv, nodeStatus, statusText, useNodeDetail, type Reading, type SoilNode } from './data'
+import { ago, downloadCsv, nodeStatus, statusText, useHistory, usePrediction, type Reading, type SoilNode } from './data'
 import type { Unit } from './layout'
 
 const HOUR = 3600_000
@@ -36,10 +36,11 @@ type OverviewProps = { node: SoilNode; unit: Unit; onInspect: () => void }
 
 export function Overview({ node, unit, onInspect }: OverviewProps) {
   const [hours, setHours] = useState<24 | 168>(168)
-  const detail = useNodeDetail(node)
+  const historyQuery = useHistory(node)
+  const forecast = usePrediction(node.id)
   const status = nodeStatus(node)
   const last = node.last
-  const history = detail?.history ?? []
+  const history = historyQuery.data ?? []
 
   // newest reading that's at least a day older than the latest one
   const dayBefore = last && history.filter((r) => Date.parse(r.measured_at) <= Date.parse(last.measured_at) - 24 * HOUR).at(-1)
@@ -47,7 +48,8 @@ export function Overview({ node, unit, onInspect }: OverviewProps) {
 
   const end = last ? Date.parse(last.measured_at) : 0
   const shown = history.filter((r) => Date.parse(r.measured_at) >= end - hours * HOUR)
-  const prediction = detail?.prediction
+  // a prediction whose time already passed isn't "next 24h" anymore
+  const prediction = forecast.data && Date.parse(forecast.data.predicted_for) > Date.now() ? forecast.data : null
 
   const meta = [node.depth_cm != null && `depth ${node.depth_cm} cm`, node.gateway_id, `measured ${ago(last?.measured_at)}`]
 
@@ -103,9 +105,10 @@ export function Overview({ node, unit, onInspect }: OverviewProps) {
               <div className="legend">
                 <span><i className="linekey" />Moisture (%)</span>
                 <span><i className="linekey temp" />Temperature (°{unit})</span>
+                {historyQuery.error && <Retry text="Couldn't load history" onRetry={historyQuery.retry} />}
               </div>
             </div>
-            <HistoryChart rows={shown} start={end - hours * HOUR} end={end} hours={hours} unit={unit} loading={!detail} />
+            <HistoryChart rows={shown} start={end - hours * HOUR} end={end} hours={hours} unit={unit} ready={historyQuery.data !== undefined} />
           </div>
         </section>
 
@@ -160,6 +163,7 @@ export function Overview({ node, unit, onInspect }: OverviewProps) {
             </div>
             <div className="panelbody">
               <p className="forecastwhen">Next 24h{prediction && ` · ${when(prediction.predicted_for)}`}</p>
+              {forecast.error && <Retry text="Couldn't load predictions" onRetry={forecast.retry} />}
               <div className="forecastvalues">
                 <div>
                   <span>Soil moisture</span>
@@ -178,6 +182,15 @@ export function Overview({ node, unit, onInspect }: OverviewProps) {
   )
 }
 
+function Retry({ text, onRetry }: { text: string; onRetry: () => void }) {
+  return (
+    <span className="loaderror">
+      {text}
+      <button className="textlink" onClick={onRetry}>Retry</button>
+    </span>
+  )
+}
+
 // plot padding: left axis, right axis, top, bottom labels
 const L = 36
 const R = 40
@@ -187,7 +200,7 @@ const B = 26
 const GAP = 3 * HOUR
 
 type Point = { t: number; v: number; i: number }
-type ChartProps = { rows: Reading[]; start: number; end: number; hours: number; unit: Unit; loading: boolean }
+type ChartProps = { rows: Reading[]; start: number; end: number; hours: number; unit: Unit; ready: boolean }
 
 // splits points into runs wherever the node went quiet for a while
 function runs(points: Point[]) {
@@ -199,7 +212,7 @@ function runs(points: Point[]) {
   return out
 }
 
-function HistoryChart({ rows, start, end, hours, unit, loading }: ChartProps) {
+function HistoryChart({ rows, start, end, hours, unit, ready }: ChartProps) {
   const wrap = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ w: 0, h: 0 })
   const [tip, setTip] = useState<{ i: number; x: number; y: number }>()
@@ -312,7 +325,7 @@ function HistoryChart({ rows, start, end, hours, unit, loading }: ChartProps) {
           <path d={moistureRuns.map((run) => line(run, ym)).join('')} fill="none" stroke="#3ecf8e" strokeWidth="2" />
         </svg>
       )}
-      {!loading && rows.length === 0 && <p className="chartempty">No readings in this period</p>}
+      {ready && rows.length === 0 && <p className="chartempty">No readings in this period</p>}
       {hovered && (
         <div
           className="tip"

@@ -274,6 +274,8 @@ main { padding: 20px 24px; min-width: 0; }
 }
 .tip strong { display: block; font-family: "Segoe UI", system-ui, sans-serif; font-weight: 500; color: var(--ink); }
 .tipwhen { color: var(--mut); }
+.loaderror { display: inline-flex; gap: 8px; align-items: center; color: var(--amber); font-size: 11px; }
+.loaderror .textlink { margin: 0; }
 .aitag { font: 10px var(--mono); color: var(--mut); padding: 2px 5px; border: 1px solid var(--line2); border-radius: 3px; }
 
 .npk { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
