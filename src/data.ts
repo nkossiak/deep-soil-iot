@@ -28,6 +28,8 @@ export type SoilNode = {
   name: string
   location_label: string | null
   depth_cm: number | null
+  latitude: number | null
+  longitude: number | null
   last: Reading | null
 }
 
