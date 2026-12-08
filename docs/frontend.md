@@ -57,7 +57,7 @@ npm run deploy:web
 - `src/supabase.ts` the Supabase client
 - `src/auth.tsx` session hook, initials helper, sign-in page
 - `src/data.ts` row types, queries, data hooks, node status and CSV export
-- `src/layout.tsx` icon rail, node sidebar, top bar with the account menu
+- `src/layout.tsx` icon rail, horizontal node menu, top bar with the account menu
 - `src/overview.tsx` Overview tab and the history chart
 - `src/troubleshooting.tsx` Troubleshooting tab with the raw readings table
 - `src/fieldmap.tsx` Field view placeholder embedded in Overview
@@ -82,4 +82,4 @@ npm run deploy:web
 
 ## Notes
 - Temperatures are stored in Celsius. The °C/°F switch only changes what's shown.
-- Shorter desktop windows scroll the main content when needed. On smaller screens the readings, field and history stack vertically; the node list scrolls independently.
+- Shorter desktop windows scroll the main content when needed. On smaller screens the readings, field and history stack vertically; the top node menu scrolls horizontally.

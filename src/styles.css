@@ -40,8 +40,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 }
 [hidden] { display: none !important; }
 
-/* shell: icon rail, node sidebar, main column */
-.app { display: grid; grid-template-columns: 52px 210px minmax(0, 1fr); min-height: 100vh; }
+/* shell: icon rail and main column */
+.app { display: grid; grid-template-columns: 52px minmax(0, 1fr); min-height: 100vh; }
 
 .rail {
   background: var(--bg2);
@@ -116,6 +116,12 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .dot.old { background: #555; box-shadow: none; }
 
 .main { display: flex; flex-direction: column; min-width: 0; }
+.node-menu { background: var(--bg2); border-bottom: 1px solid var(--line); padding: 0 24px; flex: none; min-width: 0; }
+.node-menu .ttl { font-size: 18px; font-weight: 600; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.node-menu .sensorsection { display: flex; flex-direction: row; align-items: center; gap: 16px; min-width: 0; padding: 12px 0; }
+.node-menu h2 { margin: 0; flex: none; color: var(--dim); font: 11px var(--mono); text-transform: uppercase; letter-spacing: .6px; }
+.node-menu .nodes { display: flex; gap: 8px; min-width: 0; overflow-x: auto; padding: 3px; scrollbar-width: thin; }
+.node-menu .node { width: auto; flex: none; white-space: nowrap; padding: 7px 10px; }
 .topbar {
   height: 48px;
   border-bottom: 1px solid var(--line);
@@ -382,7 +388,7 @@ tbody tr:hover { background: var(--hover); }
 }
 
 @media (max-width: 1100px) {
-  .app { grid-template-columns: 46px 170px minmax(0, 1fr); }
+  .app { grid-template-columns: 46px minmax(0, 1fr); }
   .overviewgrid, .maplayout { grid-template-columns: 1fr; }
   .overviewgrid { grid-template-areas: "readings" "field" "history"; grid-template-rows: auto 340px 230px; }
   .readingscolumn { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; }
@@ -398,7 +404,6 @@ tbody tr:hover { background: var(--hover); }
 
 @media (max-width: 760px) {
   .app { grid-template-columns: 44px minmax(0, 1fr); }
-  .rail { grid-row: 1 / 3; }
   .rail .lg { width: 26px; height: 26px; }
   .side { border-bottom: 1px solid var(--line); border-right: 0; padding: 12px 10px; }
   .side .ttl { margin-bottom: 8px; padding-bottom: 8px; }
@@ -408,6 +413,9 @@ tbody tr:hover { background: var(--hover); }
   .node { white-space: nowrap; font-size: 12px; width: auto; gap: 7px; padding: 6px; }
   .node .depth { display: none; }
   .main { grid-column: 2; }
+  .node-menu { padding: 0 12px; }
+  .node-menu .ttl { font-size: 15px; padding: 10px 0; }
+  .node-menu .sensorsection { gap: 10px; padding: 8px 0; }
   .topbar { padding: 0 12px; }
   .breadcrumb { font-size: 10px; }
   .topright { gap: 5px; }

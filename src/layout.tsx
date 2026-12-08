@@ -78,11 +78,11 @@ export function Rail({ page, onPage }: { page: Page; onPage: (page: Page) => voi
 
 const dotClass = { online: '', delayed: 'warn', check: 'old', none: 'old' }
 
-type SidebarProps = { nodes: SoilNode[]; selected?: string; onSelect: (id: string) => void }
+type NodeMenuProps = { nodes: SoilNode[]; selected?: string; onSelect: (id: string) => void }
 
-export function Sidebar({ nodes, selected, onSelect }: SidebarProps) {
+export function NodeMenu({ nodes, selected, onSelect }: NodeMenuProps) {
   return (
-    <aside className="side">
+    <div className="node-menu">
       <div className="ttl">Deep Soil Monitor</div>
       <section className="sensorsection" aria-label="Select sensor">
         <h2>Nodes</h2>
@@ -97,12 +97,11 @@ export function Sidebar({ nodes, selected, onSelect }: SidebarProps) {
             >
               <span className={`dot ${dotClass[nodeStatus(n)]}`} aria-hidden="true" />
               {n.name}
-              {n.depth_cm != null && <span className="depth">{n.depth_cm} cm</span>}
             </button>
           ))}
         </div>
       </section>
-    </aside>
+    </div>
   )
 }
 
