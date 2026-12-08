@@ -13,6 +13,17 @@ insert into public.nodes (id, gateway_id, name, location_label, depth_cm) values
   ('soil-004', 'gateway-a', 'Node 4', 'Central plot', 60),
   ('soil-005', 'gateway-b', 'Node 5', 'East plot',    90);
 
+-- illustrative locations for the local map, replace with installation coordinates
+update public.nodes set latitude = p.lat, longitude = p.lng
+from (values
+  ('soil-001', 46.7470, -117.0700),
+  ('soil-002', 46.7460, -117.0677),
+  ('soil-003', 46.7471, -117.0655),
+  ('soil-004', 46.7465, -117.0685),
+  ('soil-005', 46.7457, -117.0665)
+) as p (id, lat, lng)
+where nodes.id = p.id;
+
 -- test accounts for each access case (listed in docs/setup.md)
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,

@@ -61,6 +61,18 @@ where email = 'someone@example.com';
 ```
 
 ## Design
+Node location uses two nullable numeric columns on `nodes`, keeping it lean without PostGIS. Both coordinates must be present together; latitude is -90 to 90 and longitude is -180 to 180. Existing nodes remain unlocated after the migration.
+
+Record decimal-degree coordinates with a phone at installation, then set the pair in Studio or an admin SQL session:
+
+```sql
+update public.nodes
+set latitude = 46.7470, longitude = -117.0700
+where id = 'soil-001';
+```
+
+Those numbers are illustrative. Use actual installation coordinates for real nodes. Clear both columns to remove a location. The existing node RLS policies also protect location data; normal users still cannot edit it.
+
 - Relational model, normalized (3NF).
 - Foreign keys keep links valid.
 - Row Level Security for least-privilege access.

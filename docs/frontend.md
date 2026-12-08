@@ -57,20 +57,32 @@ npm run deploy:web
 - `src/supabase.ts` the Supabase client
 - `src/auth.tsx` session hook, initials helper, sign-in page
 - `src/data.ts` row types, queries, data hooks, node status and CSV export
-- `src/layout.tsx` icon rail, node sidebar, top bar with the account menu
+- `src/layout.tsx` icon rail, horizontal node menu, top bar with the account menu
 - `src/overview.tsx` Overview tab and the history chart
 - `src/troubleshooting.tsx` Troubleshooting tab with the raw readings table
-- `src/fieldmap.tsx` Field map placeholder
+- `src/fieldmap.tsx` Leaflet field view embedded in Overview
 - `src/styles.css` colors, fonts and layout from the approved mockup
 
 ## Overview data
+- The field panel sits beside the readings and aligns with the bottom of Nutrients. The compact history chart spans the full width below both columns. Overview and Troubleshooting are the two navigation tabs.
+- Readings and N/P/K are grouped in the left column. Moisture and temperature each show a separate prediction value and target time; there are no standalone sensor-status or prediction cards.
 - The sidebar lists whatever nodes RLS lets the user read, each with its latest reading. It reloads every minute.
 - Status comes from the age of the latest reading: online under 2 hours, delayed under a day, then check sensor.
 - Cards, nutrients and status use the latest reading. The "vs 24h" change compares it to the newest reading a day older.
 - History loads the week before the latest reading in pages of 1000, so busy nodes don't lose their newest rows. 24h and 7d just trim that on screen. The line breaks over gaps longer than 3 hours.
 - The prediction card shows the furthest prediction in the next 24 hours, tagged with its `model_version`. It reloads every minute on its own and hides once its time has passed.
 - History and predictions load separately. If one fails, the other still shows and the failed one gets a Retry link.
-- Export CSV saves the readings in the chart's current period.
+- CSV export is available in Troubleshooting.
+
+## Field view
+- Leaflet 1.9.4 uses OpenStreetMap tiles with a dark filter and visible attribution. The tile background needs internet and follows the provider's usage policy: https://operations.osmfoundation.org/policies/tiles/.
+- Only authorized nodes returned by the existing node query are shown. Nodes with missing coordinates stay in the menu and are counted in the field summary.
+- Click a marker or press Enter/Space to select its node. The top node menu, readings and chart share that selection.
+- Filters choose moisture or temperature and sensor depth. The field summary reports the selected node even when its depth is outside the current map filter.
+- Fit field frames the filtered nodes. A single node zooms to its location. ResizeObserver updates map sizing after tab changes and responsive layout changes.
+- The toggleable 50 m grid uses approximate ground spacing near the first mapped node and hides at distant zoom levels to keep the map clear. It is a visual guide, not a surveyed boundary.
+- Local seed coordinates are illustrative. Apply the coordinate migration before setting real positions; see [database](database.md).
+- This map displays measurements. The estimated heatmap and AI prediction layers are separate later work.
 
 ## Troubleshooting data
 - Loads the newest 1000 readings for the selected node, or for every node the user can see. It reloads each time the tab opens.
@@ -80,4 +92,5 @@ npm run deploy:web
 
 ## Notes
 - Temperatures are stored in Celsius. The °C/°F switch only changes what's shown.
-- On screens at least 1101×720 the layout fits without page scrolling. Smaller screens scroll normally.
+- Desktop layouts from 1101×720 fit the panels in the viewport. Smaller screens stack and scroll normally; the top node menu scrolls horizontally.
+- Temperature and account controls sit beside the app title. The breadcrumb row and Overview export button are removed.

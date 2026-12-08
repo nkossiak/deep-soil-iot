@@ -4,7 +4,7 @@ import { initials } from './auth'
 import { nodeStatus, statusText, type SoilNode } from './data'
 import { supabase } from './supabase'
 
-export type Page = 'overview' | 'map' | 'troubleshoot'
+export type Page = 'overview' | 'troubleshoot'
 export type Unit = 'C' | 'F'
 
 const pages: { id: Page; label: string; icon: ReactNode }[] = [
@@ -17,15 +17,6 @@ const pages: { id: Page; label: string; icon: ReactNode }[] = [
         <rect x="14" y="3" width="7" height="5" rx="1.5" />
         <rect x="14" y="12" width="7" height="9" rx="1.5" />
         <rect x="3" y="16" width="7" height="5" rx="1.5" />
-      </svg>
-    ),
-  },
-  {
-    id: 'map',
-    label: 'Field map',
-    icon: (
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
-        <path d="M3 17l5-6 4 3 6-8 3 3" />
       </svg>
     ),
   },
@@ -87,12 +78,12 @@ export function Rail({ page, onPage }: { page: Page; onPage: (page: Page) => voi
 
 const dotClass = { online: '', delayed: 'warn', check: 'old', none: 'old' }
 
-type SidebarProps = { nodes: SoilNode[]; selected?: string; onSelect: (id: string) => void }
+type NodeMenuProps = { nodes: SoilNode[]; selected?: string; onSelect: (id: string) => void; unit: Unit; onUnit: (unit: Unit) => void; user: User }
 
-export function Sidebar({ nodes, selected, onSelect }: SidebarProps) {
+export function NodeMenu({ nodes, selected, onSelect, unit, onUnit, user }: NodeMenuProps) {
   return (
-    <aside className="side">
-      <div className="ttl">Deep Soil Monitor</div>
+    <div className="node-menu">
+      <header className="brandbar"><div className="ttl">Deep Soil Monitor</div><AccountControls unit={unit} onUnit={onUnit} user={user} /></header>
       <section className="sensorsection" aria-label="Select sensor">
         <h2>Nodes</h2>
         <div className="nodes">
@@ -106,29 +97,18 @@ export function Sidebar({ nodes, selected, onSelect }: SidebarProps) {
             >
               <span className={`dot ${dotClass[nodeStatus(n)]}`} aria-hidden="true" />
               {n.name}
-              {n.depth_cm != null && <span className="depth">{n.depth_cm} cm</span>}
             </button>
           ))}
         </div>
       </section>
-    </aside>
+    </div>
   )
 }
 
-type TopBarProps = { node?: SoilNode; unit: Unit; onUnit: (unit: Unit) => void; user: User }
+type AccountControlsProps = { unit: Unit; onUnit: (unit: Unit) => void; user: User }
 
-export function TopBar({ node, unit, onUnit, user }: TopBarProps) {
+function AccountControls({ unit, onUnit, user }: AccountControlsProps) {
   return (
-    <header className="topbar">
-      <div className="breadcrumb">
-        Team SDS<i>/</i>UI Plant Science Farm
-        {node && (
-          <>
-            <i>/</i>
-            <strong>{node.name}</strong>
-          </>
-        )}
-      </div>
       <div className="topright">
         <div className="units" role="group" aria-label="Temperature unit">
           {(['C', 'F'] as const).map((u) => (
@@ -139,7 +119,7 @@ export function TopBar({ node, unit, onUnit, user }: TopBarProps) {
         </div>
         <UserMenu user={user} />
       </div>
-    </header>
+
   )
 }
 
