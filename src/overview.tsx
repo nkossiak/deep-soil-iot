@@ -33,9 +33,9 @@ function Change({ now, before }: { now: number | null | undefined; before: numbe
   )
 }
 
-type OverviewProps = { node: SoilNode; unit: Unit }
+type OverviewProps = { node: SoilNode; nodes: SoilNode[]; onSelect: (id: string) => void; unit: Unit }
 
-export function Overview({ node, unit }: OverviewProps) {
+export function Overview({ node, nodes, onSelect, unit }: OverviewProps) {
   const [hours, setHours] = useState<24 | 168>(168)
   const historyQuery = useHistory(node)
   const forecast = usePrediction(node.id)
@@ -115,7 +115,7 @@ export function Overview({ node, unit }: OverviewProps) {
             </div>
           </section>
         </aside>
-        <FieldMap node={node} />
+        <FieldMap node={node} nodes={nodes} onSelect={onSelect} unit={unit} />
           <section className="panel historypanel">
             <div className="panelhead">
               <h2>History</h2>

@@ -31,7 +31,7 @@ function Dashboard({ user }: { user: User }) {
           {node && (
             <>
               <section id="overview" role="tabpanel" aria-labelledby="tab-overview" hidden={page !== 'overview'}>
-                <Overview node={node} unit={unit} />
+                <Overview node={node} nodes={nodes ?? []} onSelect={setNodeId} unit={unit} />
               </section>
               <section id="troubleshoot" role="tabpanel" aria-labelledby="tab-troubleshoot" hidden={page !== 'troubleshoot'}>
                 <Troubleshooting node={node} nodes={nodes ?? []} active={page === 'troubleshoot'} />
