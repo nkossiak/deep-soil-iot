@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
-import { ago, downloadCsv, nodeStatus, statusText, useHistory, usePrediction, type Reading, type SoilNode } from './data'
+import { ago, nodeStatus, statusText, useHistory, usePrediction, type Reading, type SoilNode } from './data'
 import type { Unit } from './layout'
 import { FieldMap } from './fieldmap'
 
@@ -62,11 +62,7 @@ export function Overview({ node, unit }: OverviewProps) {
           <span className={status === 'online' ? 'badge' : 'badge warn'}>● {statusText[status].toLowerCase()}</span>
           <p className="subline">{meta.filter(Boolean).join(' · ')}</p>
         </div>
-        <div className="headtools">
-          <button className="primary" disabled={!shown.length} onClick={() => downloadCsv(shown, `${node.id}-readings.csv`)}>
-            Export CSV
-          </button>
-        </div>
+
       </div>
 
       <div className="overviewgrid">
@@ -158,7 +154,7 @@ function PredictionValue({ value, unit, predictedFor, error, onRetry }: {
   value: number | null | undefined; unit: string; predictedFor?: string; error?: string; onRetry: () => void
 }) {
   return (
-    <div className="metricprediction">
+    <div className="metricprediction" title={predictedFor ? `Prediction for ${when(predictedFor)}` : undefined}>
       <div><span>Prediction</span><strong>{fixed(value)} <small>{unit}</small></strong></div>
       {predictedFor && <time dateTime={predictedFor}>{when(predictedFor)}</time>}
       {error && <Retry text="Couldn't load prediction" onRetry={onRetry} />}

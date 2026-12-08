@@ -78,12 +78,12 @@ export function Rail({ page, onPage }: { page: Page; onPage: (page: Page) => voi
 
 const dotClass = { online: '', delayed: 'warn', check: 'old', none: 'old' }
 
-type NodeMenuProps = { nodes: SoilNode[]; selected?: string; onSelect: (id: string) => void }
+type NodeMenuProps = { nodes: SoilNode[]; selected?: string; onSelect: (id: string) => void; unit: Unit; onUnit: (unit: Unit) => void; user: User }
 
-export function NodeMenu({ nodes, selected, onSelect }: NodeMenuProps) {
+export function NodeMenu({ nodes, selected, onSelect, unit, onUnit, user }: NodeMenuProps) {
   return (
     <div className="node-menu">
-      <div className="ttl">Deep Soil Monitor</div>
+      <header className="brandbar"><div className="ttl">Deep Soil Monitor</div><AccountControls unit={unit} onUnit={onUnit} user={user} /></header>
       <section className="sensorsection" aria-label="Select sensor">
         <h2>Nodes</h2>
         <div className="nodes">
@@ -105,20 +105,10 @@ export function NodeMenu({ nodes, selected, onSelect }: NodeMenuProps) {
   )
 }
 
-type TopBarProps = { node?: SoilNode; unit: Unit; onUnit: (unit: Unit) => void; user: User }
+type AccountControlsProps = { unit: Unit; onUnit: (unit: Unit) => void; user: User }
 
-export function TopBar({ node, unit, onUnit, user }: TopBarProps) {
+function AccountControls({ unit, onUnit, user }: AccountControlsProps) {
   return (
-    <header className="topbar">
-      <div className="breadcrumb">
-        Team SDS<i>/</i>UI Plant Science Farm
-        {node && (
-          <>
-            <i>/</i>
-            <strong>{node.name}</strong>
-          </>
-        )}
-      </div>
       <div className="topright">
         <div className="units" role="group" aria-label="Temperature unit">
           {(['C', 'F'] as const).map((u) => (
@@ -129,7 +119,7 @@ export function TopBar({ node, unit, onUnit, user }: TopBarProps) {
         </div>
         <UserMenu user={user} />
       </div>
-    </header>
+
   )
 }
 

@@ -72,7 +72,7 @@ npm run deploy:web
 - History loads the week before the latest reading in pages of 1000, so busy nodes don't lose their newest rows. 24h and 7d just trim that on screen. The line breaks over gaps longer than 3 hours.
 - The prediction card shows the furthest prediction in the next 24 hours, tagged with its `model_version`. It reloads every minute on its own and hides once its time has passed.
 - History and predictions load separately. If one fails, the other still shows and the failed one gets a Retry link.
-- Export CSV saves the readings in the chart's current period.
+- CSV export is available in Troubleshooting.
 
 ## Troubleshooting data
 - Loads the newest 1000 readings for the selected node, or for every node the user can see. It reloads each time the tab opens.
@@ -82,4 +82,5 @@ npm run deploy:web
 
 ## Notes
 - Temperatures are stored in Celsius. The °C/°F switch only changes what's shown.
-- Shorter desktop windows scroll the main content when needed. On smaller screens the readings, field and history stack vertically; the top node menu scrolls horizontally.
+- Desktop layouts from 1101×720 fit the panels in the viewport. Smaller screens stack and scroll normally; the top node menu scrolls horizontally.
+- Temperature and account controls sit beside the app title. The breadcrumb row and Overview export button are removed.

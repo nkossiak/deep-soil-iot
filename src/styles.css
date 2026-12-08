@@ -117,7 +117,8 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 
 .main { display: flex; flex-direction: column; min-width: 0; }
 .node-menu { background: var(--bg2); border-bottom: 1px solid var(--line); padding: 0 24px; flex: none; min-width: 0; }
-.node-menu .ttl { font-size: 18px; font-weight: 600; padding: 14px 0; border-bottom: 1px solid var(--line); }
+.brandbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--line); }
+.node-menu .ttl { font-size: 18px; font-weight: 600; padding: 14px 0; }
 .node-menu .sensorsection { display: flex; flex-direction: row; align-items: center; gap: 16px; min-width: 0; padding: 12px 0; }
 .node-menu h2 { margin: 0; flex: none; color: var(--dim); font: 11px var(--mono); text-transform: uppercase; letter-spacing: .6px; }
 .node-menu .nodes { display: flex; gap: 8px; min-width: 0; overflow-x: auto; padding: 3px; scrollbar-width: thin; }
@@ -359,12 +360,22 @@ tbody tr:hover { background: var(--hover); }
   .nodes { flex: 1; }
   .main { height: 100%; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
   .topbar { flex: none; }
-  main { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: auto; padding: 18px 24px 14px; }
+  main { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding: 12px 24px; }
   main > section[role="tabpanel"]:not([hidden]) { display: flex; flex-direction: column; flex: 1; min-height: 0; }
   .pagehead, .cards, .rawtools, .notice { flex-shrink: 0; }
 
-  #overview { flex: none !important; }
-  .overviewgrid { flex: none; grid-template-rows: auto 210px; }
+  .overviewgrid { flex: 1; min-height: 0; grid-template-rows: minmax(min-content, 1fr) 190px; }
+  .readingscolumn { gap: 8px; grid-template-rows: minmax(min-content, 1fr) auto; align-content: stretch; }
+  .readingscolumn .cards { gap: 6px; }
+  .readingscolumn .card { padding: 4px 10px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 8px; }
+  .readingscolumn .metriclabel > span:last-child { display: none; }
+  .readingscolumn .metricvalue { margin: 0; font-size: 20px; }
+  .readingscolumn .metricnote { grid-column: 1 / -1; font-size: 10px; line-height: 12px; margin-top: 0; }
+  .readingscolumn .metricprediction { grid-column: 1 / -1; margin-top: 3px; padding-top: 3px; }
+  .readingscolumn .ph { padding: 4px 10px; }
+  .readingscolumn .pb { padding: 4px 10px; }
+  .readingscolumn .npk div { padding: 3px; }
+  .historypanel .chartwrap { min-height: 110px; }
   .charttools { flex: none; }
   .chartwrap { flex: 1; height: auto; }
   .stack { grid-template-rows: 116px auto auto; min-height: 0; }
@@ -385,6 +396,10 @@ tbody tr:hover { background: var(--hover); }
   #troubleshoot > .panel { display: flex; flex-direction: column; flex: 1; min-height: 0; }
   .rawsummary { flex: none; }
   .tablescroll { flex: 1; min-height: 0; max-height: none; }
+}
+
+@media (min-width: 1101px) and (min-height: 720px) and (max-height: 850px) {
+  .metricprediction time { display: none; }
 }
 
 @media (max-width: 1100px) {

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { SignIn, useSession } from './auth'
 import { useNodes } from './data'
-import { Rail, NodeMenu, TopBar, type Page, type Unit } from './layout'
+import { Rail, NodeMenu, type Page, type Unit } from './layout'
 import { Overview } from './overview'
 import { Troubleshooting } from './troubleshooting'
 
@@ -24,8 +24,7 @@ function Dashboard({ user }: { user: User }) {
     <div className="app">
       <Rail page={page} onPage={setPage} />
       <div className="main">
-        <NodeMenu nodes={nodes ?? []} selected={node?.id} onSelect={setNodeId} />
-        <TopBar node={node} unit={unit} onUnit={setUnit} user={user} />
+        <NodeMenu nodes={nodes ?? []} selected={node?.id} onSelect={setNodeId} unit={unit} onUnit={setUnit} user={user} />
         <main id="main">
           {error && <p className="empty">Couldn't load nodes: {error}</p>}
           {nodes?.length === 0 && <p className="empty">No nodes are shared with this account yet.</p>}
