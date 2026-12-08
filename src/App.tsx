@@ -4,7 +4,6 @@ import { SignIn, useSession } from './auth'
 import { useNodes } from './data'
 import { Rail, Sidebar, TopBar, type Page, type Unit } from './layout'
 import { Overview } from './overview'
-import { FieldMap } from './fieldmap'
 import { Troubleshooting } from './troubleshooting'
 
 export default function App() {
@@ -34,9 +33,6 @@ function Dashboard({ user }: { user: User }) {
             <>
               <section id="overview" role="tabpanel" aria-labelledby="tab-overview" hidden={page !== 'overview'}>
                 <Overview node={node} unit={unit} onInspect={() => setPage('troubleshoot')} />
-              </section>
-              <section id="map" role="tabpanel" aria-labelledby="tab-map" hidden={page !== 'map'}>
-                <FieldMap node={node} />
               </section>
               <section id="troubleshoot" role="tabpanel" aria-labelledby="tab-troubleshoot" hidden={page !== 'troubleshoot'}>
                 <Troubleshooting node={node} nodes={nodes ?? []} active={page === 'troubleshoot'} />

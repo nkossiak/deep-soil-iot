@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { ago, downloadCsv, nodeStatus, statusText, useHistory, usePrediction, type Reading, type SoilNode } from './data'
 import type { Unit } from './layout'
+import { FieldMap } from './fieldmap'
 
 const HOUR = 3600_000
 const dash = '—'
@@ -92,25 +93,28 @@ export function Overview({ node, unit, onInspect }: OverviewProps) {
       </div>
 
       <div className="overviewgrid">
-        <section className="panel">
-          <div className="panelhead">
-            <h2>History</h2>
-            <div className="seg" role="group" aria-label="History period">
-              <button aria-pressed={hours === 24} onClick={() => setHours(24)}>24h</button>
-              <button aria-pressed={hours === 168} onClick={() => setHours(168)}>7d</button>
-            </div>
-          </div>
-          <div className="panelbody">
-            <div className="charttools">
-              <div className="legend">
-                <span><i className="linekey" />Moisture (%)</span>
-                <span><i className="linekey temp" />Temperature (°{unit})</span>
-                {historyQuery.error && <Retry text="Couldn't load history" onRetry={historyQuery.retry} />}
+        <div className="overviewplots">
+          <FieldMap node={node} />
+          <section className="panel historypanel">
+            <div className="panelhead">
+              <h2>History</h2>
+              <div className="seg" role="group" aria-label="History period">
+                <button aria-pressed={hours === 24} onClick={() => setHours(24)}>24h</button>
+                <button aria-pressed={hours === 168} onClick={() => setHours(168)}>7d</button>
               </div>
             </div>
-            <HistoryChart rows={shown} start={end - hours * HOUR} end={end} hours={hours} unit={unit} ready={historyQuery.data !== undefined} />
-          </div>
-        </section>
+            <div className="panelbody">
+              <div className="charttools">
+                <div className="legend">
+                  <span><i className="linekey" />Moisture (%)</span>
+                  <span><i className="linekey temp" />Temperature (°{unit})</span>
+                  {historyQuery.error && <Retry text="Couldn't load history" onRetry={historyQuery.retry} />}
+                </div>
+              </div>
+              <HistoryChart rows={shown} start={end - hours * HOUR} end={end} hours={hours} unit={unit} ready={historyQuery.data !== undefined} />
+            </div>
+          </section>
+        </div>
 
         <div className="stack">
           <section className="panel">

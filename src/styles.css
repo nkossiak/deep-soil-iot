@@ -245,6 +245,14 @@ main { padding: 20px 24px; min-width: 0; }
 .metricnote { font: 11px var(--mono); color: var(--dim); margin-top: 4px; min-height: 16px; }
 
 .overviewgrid { display: grid; grid-template-columns: minmax(0, 1fr) 270px; gap: 12px; align-items: start; }
+.overviewplots { display: grid; grid-template-rows: 340px 245px; gap: 12px; min-width: 0; }
+.overviewplots > .panel { display: flex; flex-direction: column; min-height: 0; }
+.overviewplots .panelhead { flex: none; }
+.historypanel > .panelbody { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.historypanel .charttools { flex: none; }
+.historypanel .chartwrap { flex: 1; height: auto; min-height: 120px; }
+.fieldpanel .fieldmap { flex: 1; min-height: 0; }
+.fieldpanel .mapblank { height: auto; min-height: 0; display: grid; place-items: center; color: var(--dim); font-size: 12px; }
 .stack { display: grid; gap: 12px; align-content: start; }
 .seg { display: flex; border: 1px solid var(--line2); border-radius: 5px; overflow: hidden; font-family: var(--mono); }
 .seg button { border: 0; border-right: 1px solid var(--line2); background: none; color: var(--mut); font: 11px var(--mono); padding: 4px 9px; }
@@ -336,16 +344,13 @@ tbody tr:hover { background: var(--hover); }
   .topbar { flex: none; }
   main { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; padding: 18px 24px 14px; }
   main > section[role="tabpanel"]:not([hidden]) { display: flex; flex-direction: column; flex: 1; min-height: 0; }
-  #overview { flex: 0 1 auto !important; }
   .pagehead, .cards, .rawtools, .notice { flex-shrink: 0; }
 
-  .overviewgrid { flex: none; height: 456px; max-height: calc(100dvh - 265px); min-height: 0; align-items: stretch; }
-  .overviewgrid > .panel { display: flex; flex-direction: column; min-height: 0; }
-  .overviewgrid > .panel > .panelhead { flex: none; }
-  .overviewgrid > .panel > .panelbody { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  .overviewgrid { flex: 1; min-height: 0; align-items: stretch; }
+  .overviewplots { grid-template-rows: minmax(220px, 1.55fr) minmax(210px, 1fr); min-height: 0; }
   .charttools { flex: none; }
   .chartwrap { flex: 1; height: auto; }
-  .stack { grid-template-rows: 116px auto minmax(0, 1fr); min-height: 0; }
+  .stack { grid-template-rows: 116px auto auto; min-height: 0; }
   .stack > .panel { min-height: 0; }
   .stack > .panel:first-child .npk div { padding: 6px 8px; }
   .stack > .panel:nth-child(2) .statusrow { padding: 5px 0; }

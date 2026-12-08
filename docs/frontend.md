@@ -60,10 +60,11 @@ npm run deploy:web
 - `src/layout.tsx` icon rail, node sidebar, top bar with the account menu
 - `src/overview.tsx` Overview tab and the history chart
 - `src/troubleshooting.tsx` Troubleshooting tab with the raw readings table
-- `src/fieldmap.tsx` Field map placeholder
+- `src/fieldmap.tsx` Field view placeholder embedded in Overview
 - `src/styles.css` colors, fonts and layout from the approved mockup
 
 ## Overview data
+- The larger field panel sits above the compact history chart. Overview and Troubleshooting are the two navigation tabs; the interactive field map is still planned.
 - The sidebar lists whatever nodes RLS lets the user read, each with its latest reading. It reloads every minute.
 - Status comes from the age of the latest reading: online under 2 hours, delayed under a day, then check sensor.
 - Cards, nutrients and status use the latest reading. The "vs 24h" change compares it to the newest reading a day older.
