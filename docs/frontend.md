@@ -64,7 +64,8 @@ npm run deploy:web
 - `src/styles.css` colors, fonts and layout from the approved mockup
 
 ## Overview data
-- The larger field panel sits above the compact history chart. Overview and Troubleshooting are the two navigation tabs; the interactive field map is still planned.
+- The field panel sits beside the readings and aligns with the bottom of Nutrients. The compact history chart spans the full width below both columns. Overview and Troubleshooting are the two navigation tabs; the interactive field map is still planned.
+- Readings and N/P/K are grouped in the left column. Moisture and temperature each show a separate prediction value and target time; there are no standalone sensor-status or prediction cards.
 - The sidebar lists whatever nodes RLS lets the user read, each with its latest reading. It reloads every minute.
 - Status comes from the age of the latest reading: online under 2 hours, delayed under a day, then check sensor.
 - Cards, nutrients and status use the latest reading. The "vs 24h" change compares it to the newest reading a day older.
@@ -81,4 +82,4 @@ npm run deploy:web
 
 ## Notes
 - Temperatures are stored in Celsius. The °C/°F switch only changes what's shown.
-- On screens at least 1101×720 the layout fits without page scrolling. Smaller screens scroll normally.
+- Shorter desktop windows scroll the main content when needed. On smaller screens the readings, field and history stack vertically; the node list scrolls independently.

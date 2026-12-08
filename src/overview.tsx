@@ -33,9 +33,9 @@ function Change({ now, before }: { now: number | null | undefined; before: numbe
   )
 }
 
-type OverviewProps = { node: SoilNode; unit: Unit; onInspect: () => void }
+type OverviewProps = { node: SoilNode; unit: Unit }
 
-export function Overview({ node, unit, onInspect }: OverviewProps) {
+export function Overview({ node, unit }: OverviewProps) {
   const [hours, setHours] = useState<24 | 168>(168)
   const historyQuery = useHistory(node)
   const forecast = usePrediction(node.id)
@@ -69,54 +69,32 @@ export function Overview({ node, unit, onInspect }: OverviewProps) {
         </div>
       </div>
 
-      <div className="cards">
-        <article className="card">
-          <div className="metriclabel">Soil moisture<span>%</span></div>
-          <div className="metricvalue">{fixed(last?.moisture_pct)}<small>%</small></div>
-          <div className="metricnote"><Change now={last?.moisture_pct} before={dayBefore?.moisture_pct} /></div>
-        </article>
-        <article className="card">
-          <div className="metriclabel">Soil temperature<span>°{unit}</span></div>
-          <div className="metricvalue">{fixed(temp(last?.temperature_c))}<small>°{unit}</small></div>
-          <div className="metricnote"><Change now={temp(last?.temperature_c)} before={temp(dayBefore?.temperature_c)} /></div>
-        </article>
-        <article className="card">
-          <div className="metriclabel">Conductivity<span>EC</span></div>
-          <div className="metricvalue">{fixed(last?.ec_us_cm, 0)}<small>µS/cm</small></div>
-          <div className="metricnote">{last?.ec_us_cm != null && 'sensor reading'}</div>
-        </article>
-        <article className="card">
-          <div className="metriclabel">pH<span>H⁺</span></div>
-          <div className="metricvalue">{fixed(last?.ph)}</div>
-          <div className="metricnote">{last && phNote(last.ph)}</div>
-        </article>
-      </div>
-
       <div className="overviewgrid">
-        <div className="overviewplots">
-          <FieldMap node={node} />
-          <section className="panel historypanel">
-            <div className="panelhead">
-              <h2>History</h2>
-              <div className="seg" role="group" aria-label="History period">
-                <button aria-pressed={hours === 24} onClick={() => setHours(24)}>24h</button>
-                <button aria-pressed={hours === 168} onClick={() => setHours(168)}>7d</button>
-              </div>
-            </div>
-            <div className="panelbody">
-              <div className="charttools">
-                <div className="legend">
-                  <span><i className="linekey" />Moisture (%)</span>
-                  <span><i className="linekey temp" />Temperature (°{unit})</span>
-                  {historyQuery.error && <Retry text="Couldn't load history" onRetry={historyQuery.retry} />}
-                </div>
-              </div>
-              <HistoryChart rows={shown} start={end - hours * HOUR} end={end} hours={hours} unit={unit} ready={historyQuery.data !== undefined} />
-            </div>
-          </section>
-        </div>
-
-        <div className="stack">
+        <aside className="readingscolumn" aria-label="Soil readings">
+          <div className="cards">
+            <article className="card">
+              <div className="metriclabel"><span className="metricname"><ReadingIcon kind="moisture" />Soil moisture</span><span>%</span></div>
+              <div className="metricvalue">{fixed(last?.moisture_pct)}<small>%</small></div>
+              <div className="metricnote"><Change now={last?.moisture_pct} before={dayBefore?.moisture_pct} /></div>
+              <PredictionValue value={prediction?.moisture_pct} unit="%" predictedFor={prediction?.predicted_for} error={forecast.error} onRetry={forecast.retry} />
+            </article>
+            <article className="card">
+              <div className="metriclabel"><span className="metricname"><ReadingIcon kind="temperature" />Soil temperature</span><span>°{unit}</span></div>
+              <div className="metricvalue">{fixed(temp(last?.temperature_c))}<small>°{unit}</small></div>
+              <div className="metricnote"><Change now={temp(last?.temperature_c)} before={temp(dayBefore?.temperature_c)} /></div>
+              <PredictionValue value={temp(prediction?.temperature_c)} unit={`°${unit}`} predictedFor={prediction?.predicted_for} error={forecast.error} onRetry={forecast.retry} />
+            </article>
+            <article className="card">
+              <div className="metriclabel"><span className="metricname"><ReadingIcon kind="conductivity" />Conductivity</span><span>EC</span></div>
+              <div className="metricvalue">{fixed(last?.ec_us_cm, 0)}<small>µS/cm</small></div>
+              <div className="metricnote">{last?.ec_us_cm != null && 'sensor reading'}</div>
+            </article>
+            <article className="card">
+              <div className="metriclabel"><span className="metricname"><ReadingIcon kind="ph" />pH</span><span>H⁺</span></div>
+              <div className="metricvalue">{fixed(last?.ph)}</div>
+              <div className="metricnote">{last && phNote(last.ph)}</div>
+            </article>
+          </div>
           <section className="panel">
             <div className="ph">
               <h3>Nutrients</h3>
@@ -140,49 +118,51 @@ export function Overview({ node, unit, onInspect }: OverviewProps) {
               </div>
             </div>
           </section>
-
-          <section className="panel">
+        </aside>
+        <FieldMap node={node} />
+          <section className="panel historypanel">
             <div className="panelhead">
-              <h2>Sensor status</h2>
+              <h2>History</h2>
+              <div className="seg" role="group" aria-label="History period">
+                <button aria-pressed={hours === 24} onClick={() => setHours(24)}>24h</button>
+                <button aria-pressed={hours === 168} onClick={() => setHours(168)}>7d</button>
+              </div>
             </div>
             <div className="panelbody">
-              <div className="statusrow">
-                <span>Latest sample</span>
-                <strong className={status === 'online' ? 'good' : 'warning'}>{statusText[status]}</strong>
-              </div>
-              <div className="statusrow">
-                <span>Measured</span>
-                <strong>{ago(last?.measured_at)}</strong>
-              </div>
-              <button className="textlink" onClick={onInspect}>
-                Inspect readings <span aria-hidden="true">→</span>
-              </button>
-            </div>
-          </section>
-
-          <section className="panel forecast">
-            <div className="panelhead">
-              <h2>Predictions (AI based)</h2>
-              {prediction && <span className="aitag">{prediction.model_version}</span>}
-            </div>
-            <div className="panelbody">
-              <p className="forecastwhen">Next 24h{prediction && ` · ${when(prediction.predicted_for)}`}</p>
-              {forecast.error && <Retry text="Couldn't load predictions" onRetry={forecast.retry} />}
-              <div className="forecastvalues">
-                <div>
-                  <span>Soil moisture</span>
-                  <strong>{fixed(prediction?.moisture_pct)}<span> %</span></strong>
-                </div>
-                <div>
-                  <span>Soil temperature</span>
-                  <strong>{fixed(temp(prediction?.temperature_c))}<span> °{unit}</span></strong>
+              <div className="charttools">
+                <div className="legend">
+                  <span><i className="linekey" />Moisture (%)</span>
+                  <span><i className="linekey temp" />Temperature (°{unit})</span>
+                  {historyQuery.error && <Retry text="Couldn't load history" onRetry={historyQuery.retry} />}
                 </div>
               </div>
+              <HistoryChart rows={shown} start={end - hours * HOUR} end={end} hours={hours} unit={unit} ready={historyQuery.data !== undefined} />
             </div>
           </section>
-        </div>
       </div>
     </>
+  )
+}
+
+function ReadingIcon({ kind }: { kind: 'moisture' | 'temperature' | 'conductivity' | 'ph' }) {
+  const paths = {
+    moisture: <path d="M12 3C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-12Z" />,
+    temperature: <><path d="M9 14.5V5a3 3 0 0 1 6 0v9.5a5 5 0 1 1-6 0Z" /><path d="M12 8v10m-1 0h2" /></>,
+    conductivity: <path d="m13 2-9 12h7l-1 8 10-13h-7l1-7Z" />,
+    ph: <><path d="M9 3h6m-5 0v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M8 15h8" /><path d="M10 18h.01m4-1h.01" /></>,
+  }
+  return <svg className="readingicon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[kind]}</svg>
+}
+
+function PredictionValue({ value, unit, predictedFor, error, onRetry }: {
+  value: number | null | undefined; unit: string; predictedFor?: string; error?: string; onRetry: () => void
+}) {
+  return (
+    <div className="metricprediction">
+      <div><span>Prediction</span><strong>{fixed(value)} <small>{unit}</small></strong></div>
+      {predictedFor && <time dateTime={predictedFor}>{when(predictedFor)}</time>}
+      {error && <Retry text="Couldn't load prediction" onRetry={onRetry} />}
+    </div>
   )
 }
 
