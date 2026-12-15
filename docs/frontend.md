@@ -2,6 +2,8 @@
 
 The website. React + TypeScript, hosted on Cloudflare.
 
+Live: https://deep-soil-iot.deep-soil-iot.workers.dev/
+
 ## Run locally
 See [setup](setup.md).
 
