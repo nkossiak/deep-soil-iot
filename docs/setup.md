@@ -1,10 +1,12 @@
 # Setup
 
-## Needs
-- Node 22+
-- Docker Desktop (running)
+Only needed to run the project on your own computer. Otherwise just use the [live website](https://deep-soil-iot.deep-soil-iot.workers.dev/).
 
-## Run locally
+## 1. Install
+- [Node 22+](https://nodejs.org)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (keep it open)
+
+## 2. Start the backend
 ```
 npm install
 npm run db:start
@@ -12,46 +14,24 @@ npm run db:reset
 npm run functions:serve
 ```
 
-`db:reset` rebuilds the database from `supabase/migrations/` and loads `supabase/seed.sql`.
-The seed has a week of hourly readings and example predictions counted back from the moment it runs, so reset again to get "fresh" sample data.
-`functions:serve` keeps running, so use a second terminal for the rest.
+Leave the last one running and open a second terminal.
 
-## Try it
+## 3. Start the website
+Copy `.env.example` to `.env.local` and paste the `Publishable` key from `npm run db:status` after `VITE_SUPABASE_KEY=`. Then:
 ```
-npm run fake-gateway
-npm test
+npm run dev
 ```
 
-`fake-gateway` uploads an hour of made-up readings. Run it twice to see the duplicates get skipped.
+Open http://localhost:5173
 
-## Test accounts (local only)
+## 4. Sign in
 Password for all of them: `local-test-password`
 
-| Email | Sees |
-|---|---|
-| `admin@example.com` | every node (admin) |
-| `farmer@example.com` | soil-001, soil-002, soil-003 |
-| `newbie@example.com` | nothing yet |
-
-They come from `supabase/seed.sql` and reset with `npm run db:reset`.
-
-## Local links
-- Studio (view tables): http://127.0.0.1:54323
-- API: http://127.0.0.1:54321
+- **Admin:** `admin@example.com`
+- **Farmer:** `farmer@example.com`
+- **New user:** `newbie@example.com`
 
 ## Stop
 ```
 npm run db:stop
 ```
-
-## Deploy
-```
-npm run deploy:db
-npm run deploy:functions
-```
-
-Pushes new migrations and the upload function to the hosted project. Seed data stays local.
-
-## Add a gateway (hosted)
-1. Make a random token and keep it somewhere private (never in the repo).
-2. Store only its SHA-256 hash in `gateways.token_hash`, then add its rows to `nodes`.
